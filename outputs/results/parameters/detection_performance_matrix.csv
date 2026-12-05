@@ -24,7 +24,7 @@
 "ES","Difficult_Locus (PKD1)",2,14,0.125,TRUE,""
 "ES","Difficult_Locus (MUC1)",0,1,0,FALSE,""
 "GS","SNV_Indel",2723423,3147,0.999,TRUE,""
-"GS","CNV_SV",277,3,0.996,TRUE,""
+"GS","CNV_SV",276,2,0.993,TRUE,""
 "GS","Difficult_Locus (PKD1)",13,1,0.929,TRUE,""
 "GS","Difficult_Locus (MUC1)",0,1,0,FALSE,""
 "Panel (cystic)","SNV_Indel",440490,1985,0.996,TRUE,"PKD1"

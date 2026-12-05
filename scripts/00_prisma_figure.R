@@ -12,7 +12,7 @@ suppressPackageStartupMessages({
 })
 
 # Ensure output directory exists
-output_dir <- "outputs/figures/prisma"
+output_dir <- "outputs/results/prisma"
 if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
 message("Reading screening log...")

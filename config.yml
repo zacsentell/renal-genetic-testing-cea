@@ -15,6 +15,17 @@ default:
     max: 100000
     step: 1000
     anchors: [0, 20000, 40000, 60000, 80000, 100000]
+  figures:
+    # Manuscript figure style (Nephrology Dialysis Transplantation).
+    # NDT page: full width 169 mm, column 82 mm, max height 235 mm.
+    font_family: Helvetica
+    base_pt: 9
+    title_pt: 9
+    small_pt: 7.65
+    tag_pt: 12
+    width_mm: 169
+    max_height_mm: 235
+    dpi: 300
   pipeline:
     scripts:
       # Parameters
@@ -42,6 +53,9 @@ default:
       - scripts/19_es_augmented_scenario.R
       # Clinical impact (depends on base case + GS scenario outputs)
       - scripts/20_clinical_impact.R
+      # Main-text summary figure (depends on all analysis outputs above)
+      - scripts/21_model_schematic.R
+      - scripts/22_summary_figure.R
     required_outputs:
       - outputs/results/base_case/iteration_level/strategy_iteration_outcomes.csv
       - outputs/results/base_case/iteration_level/iteration_parameter_trace.csv
@@ -51,6 +65,7 @@ default:
       - outputs/results/base_case/cost_composition/mean_cost_composition_by_strategy_base_case.png
       - outputs/results/base_case/vus_burden/outcome_proportions_by_strategy.csv
       - outputs/results/base_case/vus_burden/outcome_proportions_stacked.png
+      - outputs/results/parameters/joint_proportions_full.csv
       - outputs/results/incremental_analysis/base_case/incremental_table_base_case.csv
       - outputs/results/incremental_analysis/base_case/incremental_vs_panel.csv
       - outputs/results/incremental_analysis/base_case/efficiency_frontier_base_case.png
@@ -84,3 +99,8 @@ default:
       - outputs/results/uncertainty_sensitivity/reflex_uptake_dsa/reflex_uptake_dsa_icpd.csv
       - outputs/results/clinical_impact/high_impact_outcomes_by_strategy.csv
       - outputs/results/clinical_impact/clinical_impact_composite.png
+      - outputs/results/summary_figure/panel_a_model_schematic.png
+      - outputs/results/summary_figure/panel_a_model_schematic.svg
+      - outputs/results/summary_figure/summary_figure_main.png
+      - outputs/results/summary_figure/summary_figure_main.svg
+      - outputs/results/summary_figure/figure_caption.txt

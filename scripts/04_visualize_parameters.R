@@ -506,4 +506,120 @@ suppressWarnings(ggsave(OUTPUT_LANDSCAPE_PNG, p_landscape, width = 12, height = 
 cat("   -> Exported:", OUTPUT_LANDSCAPE_PNG, "\n")
 
 cat("SUCCESS: Figures saved to", OUTPUT_FIG_DIR, "\n")
+
+# ==============================================================================
+# Consolidated Parameter Summary Table (mirrors report.md Appendix H, Table H.1)
+# ==============================================================================
+cat("Building consolidated parameter summary table...\n")
+
+OUTPUT_PARAM_SUMMARY_CSV <- file.path(OUTPUT_CSV_DIR, "consolidated_parameter_summary.csv")
+
+cfg <- config::get()
+phenotype_alphas <- readRDS(file.path(INPUT_PARAMS, "phenotype_alphas.rds"))
+detection_betas  <- readRDS(file.path(INPUT_PARAMS, "detection_betas.rds"))
+vus_betas        <- readRDS(file.path(INPUT_PARAMS, "vus_betas.rds"))
+costs            <- readRDS(file.path(INPUT_PARAMS, "costs.rds"))
+uptake_params    <- readRDS(file.path(INPUT_PARAMS, "uptake_params.rds"))
+
+fmt_pct <- function(x) sprintf("%.1f%%", x * 100)
+fmt_n   <- function(x) formatC(x, format = "d", big.mark = ",")
+
+dirichlet_total <- sum(phenotype_alphas)
+
+param_row <- function(group, parameter, dist_type, shape1, shape2, value) {
+    data.frame(
+        Group = group, Parameter = parameter, Distribution_Type = dist_type,
+        Shape1 = shape1, Shape2 = shape2,
+        Mean_Value = value, stringsAsFactors = FALSE
+    )
+}
+
+det_panel <- detection_betas$strategy_detection_matrix$Panel
+det_es    <- detection_betas$strategy_detection_matrix$ES
+det_gs    <- detection_betas$strategy_detection_matrix$GS
+muc1_locus <- "tubulointerstitial" # bundled MUC1 assay locus in the Panel matrix
+pkd1_locus <- "cystic"             # bundled PKD1 assay locus in the Panel matrix
+
+param_summary <- bind_rows(
+    param_row("Simulation", "PSA iterations", "Fixed", NA_real_, NA_real_, fmt_n(cfg$simulation$n_iter)),
+    param_row("Simulation", "Probands per iteration", "Fixed", NA_real_, NA_real_, fmt_n(cfg$simulation$n_probands)),
+    param_row("Simulation", "Random seed", "Fixed", NA_real_, NA_real_, as.character(cfg$simulation$seed_start)),
+    param_row("Simulation", "Cost coefficient of variation", "Fixed", NA_real_, NA_real_, as.character(cfg$simulation$cost_cv)),
+    param_row("Simulation", "WTP range", "Fixed", NA_real_, NA_real_,
+               sprintf("$%s-$%s CAD, step $%s", fmt_n(cfg$wtp$min), fmt_n(cfg$wtp$max), fmt_n(cfg$wtp$step))),
+
+    bind_rows(lapply(names(phenotype_alphas), function(p) {
+        param_row("Phenotype composition", format_phenotype(p), "Dirichlet",
+                   phenotype_alphas[[p]], NA_real_,
+                   fmt_pct(phenotype_alphas[[p]] / dirichlet_total))
+    })),
+
+    bind_rows(lapply(names(yield_betas), function(p) {
+        b <- yield_betas[[p]]
+        param_row("Monogenic yield by phenotype", format_phenotype(p), "Beta",
+                   round(unname(b$params["shape1"]), 1), round(unname(b$params["shape2"]), 1), fmt_pct(b$mean))
+    })),
+
+    param_row("Analytic detection", "Panel / Exome, SNV/Indel", "Beta",
+               det_panel$cystic$SNV_Indel$alpha, det_panel$cystic$SNV_Indel$beta,
+               fmt_pct(det_panel$cystic$SNV_Indel$mean_sensitivity)),
+    param_row("Analytic detection", "Panel / Exome, CNV/SV", "Beta",
+               det_panel$cystic$CNV_SV$alpha, det_panel$cystic$CNV_SV$beta,
+               fmt_pct(det_panel$cystic$CNV_SV$mean_sensitivity)),
+    param_row("Analytic detection", "Panel / Exome, MUC1 VNTR", "Fixed", NA_real_, NA_real_,
+               sprintf("%s (no assay)", det_panel$cystic$Difficult_Locus$MUC1$mean_sensitivity)),
+    param_row("Analytic detection", "Panel / Exome, PKD1 pseudogene", "Beta",
+               det_panel$tubulointerstitial$Difficult_Locus$PKD1$alpha, det_panel$tubulointerstitial$Difficult_Locus$PKD1$beta,
+               fmt_pct(det_panel$tubulointerstitial$Difficult_Locus$PKD1$mean_sensitivity)),
+    param_row("Analytic detection", "Genome, SNV/Indel", "Beta",
+               det_gs$SNV_Indel$alpha, det_gs$SNV_Indel$beta,
+               fmt_pct(det_gs$SNV_Indel$mean_sensitivity)),
+    param_row("Analytic detection", "Genome, CNV/SV", "Beta",
+               det_gs$CNV_SV$alpha, det_gs$CNV_SV$beta,
+               fmt_pct(det_gs$CNV_SV$mean_sensitivity)),
+    param_row("Analytic detection", "Genome, MUC1 VNTR", "Fixed", NA_real_, NA_real_,
+               as.character(det_gs$Difficult_Locus$MUC1$mean_sensitivity)),
+    param_row("Analytic detection", "Genome, PKD1 pseudogene", "Beta",
+               det_gs$Difficult_Locus$PKD1$alpha, det_gs$Difficult_Locus$PKD1$beta,
+               fmt_pct(det_gs$Difficult_Locus$PKD1$mean_sensitivity)),
+    param_row("Analytic detection", "MUC1 assay (bundled), MUC1 VNTR", "Beta",
+               det_panel[[muc1_locus]]$Difficult_Locus$MUC1$alpha, det_panel[[muc1_locus]]$Difficult_Locus$MUC1$beta,
+               fmt_pct(det_panel[[muc1_locus]]$Difficult_Locus$MUC1$mean_sensitivity)),
+    param_row("Analytic detection", "PKD1 assay (bundled), PKD1 pseudogene", "Beta",
+               det_panel[[pkd1_locus]]$Difficult_Locus$PKD1$alpha, det_panel[[pkd1_locus]]$Difficult_Locus$PKD1$beta,
+               fmt_pct(det_panel[[pkd1_locus]]$Difficult_Locus$PKD1$mean_sensitivity)),
+
+    bind_rows(lapply(names(vus_betas$panels), function(bin_name) {
+        b <- vus_betas$panels[[bin_name]]
+        range_part <- sub("^bin_", "", bin_name)
+        range_part <- gsub("_", "-", range_part)
+        range_part <- sub("^gt-(\\d+)$", ">\\1", range_part)
+        bin_label <- sprintf("Panel, %s genes", range_part)
+        param_row("VUS probability", bin_label, "Beta", b$shape1, b$shape2, fmt_pct(b$mean_sens))
+    })),
+    param_row("VUS probability", "ES / GS", "Beta", vus_betas$es$shape1, vus_betas$es$shape2, fmt_pct(vus_betas$es$mean_sens)),
+
+    param_row("Unit costs (2024 CAD)", "Targeted multigene panel", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$tests$panel))),
+    param_row("Unit costs (2024 CAD)", "Clinical exome", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$tests$es))),
+    param_row("Unit costs (2024 CAD)", "Clinical genome", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$tests$gs))),
+    param_row("Unit costs (2024 CAD)", "Targeted single-variant test", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$tests$familial))),
+    param_row("Unit costs (2024 CAD)", "Pre-test genetics consultation", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$consultations$pretest))),
+    param_row("Unit costs (2024 CAD)", "Post-test genetics consultation", "Gamma", cfg$simulation$cost_cv, NA_real_, sprintf("$%s", fmt_n(costs$consultations$posttest))),
+
+    param_row("Uptake and cascade", "Reflex ES uptake (PSA prior)", "Beta",
+               uptake_params$reflex$beta_shape1, uptake_params$reflex$beta_shape2,
+               fmt_pct(uptake_params$reflex$base_case)),
+    param_row("Uptake and cascade", "Reflex ES uptake (DSA range)", "Fixed", NA_real_, NA_real_,
+               sprintf("%s-%s", fmt_pct(uptake_params$reflex$dsa_min), fmt_pct(uptake_params$reflex$dsa_max))),
+    param_row("Uptake and cascade", "Cascade uptake", "Fixed", NA_real_, NA_real_, fmt_pct(uptake_params$cascade$base_case)),
+    param_row("Uptake and cascade", "Eligible first-degree relatives (base)", "Fixed", NA_real_, NA_real_, as.character(cfg$cascade$eligible_relatives_base)),
+    param_row("Uptake and cascade", "Eligible first-degree relatives (DSA range)", "Fixed", NA_real_, NA_real_,
+               sprintf("%s-%s", cfg$cascade$eligible_relatives_min, cfg$cascade$eligible_relatives_max)),
+
+    param_row("Scenario", "GS diagnostic-yield uplift", "Fixed", NA_real_, NA_real_,
+               sprintf("+%s relative", fmt_pct(cfg$scenario$gs_yield_uplift)))
+)
+
+write_csv(param_summary, OUTPUT_PARAM_SUMMARY_CSV)
+cat("   -> Exported:", OUTPUT_PARAM_SUMMARY_CSV, "\n")
 cat("SUCCESS: CSVs saved to", OUTPUT_CSV_DIR, "\n")

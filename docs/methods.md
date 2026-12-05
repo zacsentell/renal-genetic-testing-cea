@@ -101,7 +101,7 @@ Beta distribution parameters by modality and variant class, derived from laborat
 | Variant Class | Panel (cystic) | Panel (glom.) | Panel (tub.int.) | Panel (tub.path.) | Panel (CKDu) | ES | GS |
 |---|---|---|---|---|---|---|---|
 | SNV/Indel | 99.6% | 99.6% | 99.6% | 99.6% | 99.6% | 99.6% | 99.9% |
-| CNV/SV | 97.4% | 97.4% | 97.4% | 97.4% | 97.4% | 97.4% | 99.6% |
+| CNV/SV | 97.4% | 97.4% | 97.4% | 97.4% | 97.4% | 97.4% | 99.3% |
 | PKD1 (difficult) | 98.9% | 12.5% | 12.5% | 12.5% | 12.5% | 12.5% | 92.9% |
 | MUC1 (difficult) | 0% | 0% | 95.2% | 0% | 0% | 0% | 0% |
 
