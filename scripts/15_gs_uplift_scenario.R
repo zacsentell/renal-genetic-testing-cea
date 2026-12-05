@@ -148,7 +148,6 @@ p <- ggplot(plot_data, aes(x = yield, y = cost, color = strategy_type)) +
     scale_y_continuous(labels = scales::dollar_format(prefix = "$")) +
     labs(
         title = "Scenario Analysis: GS with Enhanced Detection",
-        subtitle = sprintf("%s%% relative GS yield uplift", round(GS_YIELD_UPLIFT * 100)),
         x = "Diagnostic Yield",
         y = "Total Cost per Proband (CAD)",
         color = NULL,
@@ -214,7 +213,6 @@ p_frontier <- ggplot(frontier_plot_data, aes(x = effect, y = cost)) +
     scale_y_continuous(labels = scales::dollar_format(prefix = "$", suffix = ""), expand = expansion(mult = c(0.08, 0.12))) +
     labs(
         title = "Efficiency Frontier: Cost vs Diagnostic Yield",
-        subtitle = "Includes GS scenario with +10% diagnostic yield uplift.",
         x = "Diagnostic Yield (Proportion of Probands Diagnosed)",
         y = "Total Cost per Proband (CAD)",
         color = NULL
@@ -281,7 +279,6 @@ p_ceac <- ggplot(ceac_plot, aes(x = wtp_threshold_cad, y = pr_cost_effective, co
     scale_x_continuous(labels = scales::dollar_format(prefix = "$", suffix = ""), expand = c(0, 0)) +
     labs(
         title = "Cost-Effectiveness Acceptability Curve (CEAC)",
-        subtitle = "Base-case strategies plus genome sequencing (+10% yield) scenario",
         x = "Willingness-to-Pay per Additional Diagnosis (CAD)",
         y = "Probability Cost-Effective",
         color = NULL

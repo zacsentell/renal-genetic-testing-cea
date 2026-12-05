@@ -42,11 +42,12 @@ default:
       - scripts/10_vus_burden.R
       - scripts/11_phenotype_figure.R
       # Uncertainty analyses
-      - scripts/12_global_sensitivity.R
       - scripts/13_probabilistic_sensitivity.R
       - scripts/14_wtp_analysis.R
       # Scenarios and deterministic sensitivity analyses
       - scripts/15_gs_uplift_scenario.R
+      # Global sensitivity reads the GS scenario iterations, so it runs after script 15
+      - scripts/12_global_sensitivity.R
       - scripts/16_cascade_dsa.R
       - scripts/17_reflex_uptake_dsa.R
       - scripts/18_pkd1_full_detection_scenario.R

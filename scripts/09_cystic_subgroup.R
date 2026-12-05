@@ -249,7 +249,6 @@ p_frontier <- ggplot(plot_df, aes(x = effect, y = cost)) +
     scale_y_continuous(labels = scales::dollar_format(prefix = "$", suffix = ""), expand = expansion(mult = c(0.05, 0.1))) +
     labs(
         title = "Efficiency Frontier: Cystic Subgroup",
-        subtitle = "Error bars show 95% uncertainty intervals",
         x = "Diagnostic Yield (Proportion of Probands Diagnosed)",
         y = "Total Cost per Proband (CAD)",
         color = NULL,

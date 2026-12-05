@@ -113,6 +113,8 @@ for (comp in comparisons) {
 
     nboot <- 500
     cat("Running PRCC for", comp$label, "(nboot=", nboot, ")\n", sep = "")
+    # Seed the bootstrap so confidence intervals are reproducible
+    set.seed(config::get()$simulation$seed_start)
     pcc_cost <- pcc(X, analysis_df$delta_cost_cad, rank = TRUE, nboot = nboot, conf = 0.95)
     pcc_diag <- pcc(X, analysis_df$delta_diagnoses, rank = TRUE, nboot = nboot, conf = 0.95)
 
@@ -375,10 +377,6 @@ forest_plot <- ggplot(
     ) +
     labs(
         title    = "A  Reflex vs Panel (primary comparison)",
-        subtitle = paste0(
-            "Parameters significant in any comparison, ranked by importance to primary decision; ",
-            "faded = not significant here"
-        ),
         x = "Partial rank correlation coefficient (PRCC)",
         y = NULL
     ) +
@@ -442,7 +440,6 @@ heatmap_plot <- ggplot(
     facet_wrap(~ comparison, nrow = 1, strip.position = "top") +
     labs(
         title    = "B  All comparisons",
-        subtitle = "Coloured cells: |PRCC| >= 0.10, 95% CI excludes zero. Grey: not material or not significant.",
         x        = NULL,
         y        = NULL
     ) +

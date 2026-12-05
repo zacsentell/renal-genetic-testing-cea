@@ -143,8 +143,7 @@ p1 <- ggplot(plot_data_tradeoff, aes(x = yield_mean, y = vus_prob_mean)) +
         plot.subtitle = element_text(color = "gray30")
     ) +
     labs(
-        title = "Diagnosis-VUS Tradeoff",
-        subtitle = "Higher yield (right) vs. higher VUS burden (up). Lower-right is optimal."
+        title = "Diagnosis-VUS Tradeoff"
     )
 
 ggsave(paste0(FIG_TRADEOFF, ".png"), p1, width = 7, height = 5.5, dpi = 300, bg = "white")
@@ -202,7 +201,6 @@ p2 <- ggplot(plot_data_stacked, aes(x = proportion, y = strategy_display, fill =
     ) +
     labs(
         title = "Outcome Proportions by Strategy",
-        subtitle = "Strategies ordered by increasing mean cost",
         x = "Proportion of Probands",
         fill = NULL
     )

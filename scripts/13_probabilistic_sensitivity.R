@@ -140,7 +140,6 @@ p_scatter <- ggplot(iter_data, aes(x = diagnoses_per_proband, y = total_cost_per
     # Labels
     labs(
         title = "Probabilistic Sensitivity Analysis: Cost vs Diagnostic Yield",
-        subtitle = "1,000 Monte Carlo iterations. Large points represent mean outcomes.",
         x = "Diagnostic Yield (Proportion of Probands Diagnosed)",
         y = "Total Cost per Proband (CAD)",
         color = "Strategy",

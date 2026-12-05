@@ -135,8 +135,7 @@ p_reflex <- ggplot(df_reflex_scatter, aes(x = yield_mean, y = cost_mean)) +
     ) +
     scale_fill_viridis_d(option = "D", begin = 0.15, end = 0.85, guide = "none") +
     labs(
-        title    = "Reflex Testing: Cost and Yield by Phenotype",
-        subtitle = "Each point represents a phenotype category under the Panel -> ES reflex strategy"
+        title    = "Reflex Testing: Cost and Yield by Phenotype"
     ) +
     theme_minimal(base_size = 13, base_family = "sans") +
     theme(
@@ -195,8 +194,7 @@ p_traj <- ggplot(df_reflex, aes(x = yield_mean, y = cost_per_diag_mean)) +
         label = "High Efficiency Zone", size = 5, fontface = "bold", color = "#E65100"
     ) +
     labs(
-        title    = "The Trajectory of Value",
-        subtitle = "Reflex Strategy: Phenotype enrichment drives higher yield and lower cost per diagnosis"
+        title    = "The Trajectory of Value"
     ) +
     theme_classic(base_size = 14) +
     theme(
@@ -264,8 +262,7 @@ p_all <- ggplot() +
         panel.grid.minor = element_blank()
     ) +
     labs(
-        title    = "Efficiency Landscape by Phenotype",
-        subtitle = "Comparing strategies across clinical subgroups. Arrow indicates upgrade from Panel to Reflex."
+        title    = "Efficiency Landscape by Phenotype"
     )
 
 cat("Saving Figure 3 (All Modes) to:", OUTPUT_FIG_ALL_PNG, "\n")
@@ -490,7 +487,6 @@ p_wtp <- ggplot(
     scale_fill_manual(values = strategy_cols_wtp, drop = FALSE) +
     labs(
         title = "Most Cost-Effective Strategy by Phenotype",
-        subtitle = "Tile color shows the winning strategy; labels show probability of optimality",
         x = "Willingness-to-Pay per Additional Diagnosis (CAD)",
         y = "Phenotype",
         fill = "Winning Strategy"

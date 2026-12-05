@@ -581,8 +581,7 @@ p_panel_b <- ggplot(panel_b_data, aes(
     labs(
         x = NULL,
         y = "Proportion of all probands in phenotype",
-        title = "B. Impact by phenotype among all probands",
-        subtitle = "Reference strategy: Panel-first with exome reflex."
+        title = "B. Impact by phenotype among all probands"
     ) +
     plot_theme +
     theme(legend.position = "none")
@@ -696,11 +695,7 @@ p_panel_c <- ggplot(fig2_dots, aes(x = impact_category, y = gene_symbol)) +
     labs(
         x = NULL,
         y = NULL,
-        title = "C. Gene composition by impact category (Top 10)",
-        subtitle = paste0(
-            "Reference strategy: Panel-first with exome reflex. ",
-            "Gene labels show High Impact cohort contribution."
-        )
+        title = "C. Gene composition by impact category (Top 10)"
     ) +
     theme_minimal(base_size = 11) +
     theme(
@@ -719,14 +714,7 @@ p_panel_c <- ggplot(fig2_dots, aes(x = impact_category, y = gene_symbol)) +
 
 # ---- Composite figure export -------------------------------------------------
 p_composite <- p_panel_a / p_panel_b / p_panel_c +
-    plot_layout(heights = c(1.05, 1.05, 1.25)) +
-    plot_annotation(
-        caption = paste0(
-            "Error bars: 95% UI across 1,000 simulation iterations. ",
-            "Impact categories are non-exclusive and do not sum to 100%. ",
-            "Panel B denominator is all probands within phenotype."
-        )
-    )
+    plot_layout(heights = c(1.05, 1.05, 1.25))
 
 ggsave(paste0(FIG_COMPOSITE_BASE, ".png"), p_composite,
     width = 9.5, height = 14, dpi = 300, bg = "white"

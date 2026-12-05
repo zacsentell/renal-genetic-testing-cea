@@ -194,7 +194,7 @@ p_betas <- ggplot(beta_df, aes(x, y)) +
 # ==============================================================================
 cat("4. Generating Genetic Landscape Figure (Waterfall)...\n")
 
-# Step 1: Merge gene_variant_joint with difficult_by_phenotype to include PKD1/PKD2
+# Step 1: Merge gene_variant_joint with difficult_by_phenotype to include PKD1/MUC1
 u_joint <- bind_rows(lapply(names(gene_variant_joint), function(p) {
     df <- gene_variant_joint[[p]]
     df$Phenotype <- format_phenotype(p)
@@ -202,7 +202,7 @@ u_joint <- bind_rows(lapply(names(gene_variant_joint), function(p) {
     df
 }))
 
-# Add difficult locus data (PKD1, PKD2)
+# Add difficult locus data (PKD1, MUC1)
 difficult_formatted <- difficult_by_phenotype %>%
     mutate(Phenotype = format_phenotype(phenotype)) %>%
     select(gene, variant_class, count, proportion, Phenotype) %>%
@@ -347,7 +347,6 @@ p_landscape <- p_left + p_center + p_right +
     plot_layout(widths = c(1.5, 2, 1.5), guides = "collect") +
     plot_annotation(
         title = "Genetic Landscape of Top 20 Causal Genes",
-        subtitle = "Genes ranked by total diagnoses. Asterisks (*) denote difficult loci (PKD1, PKD2) modeled separately.",
         theme = theme(
             plot.title = element_text(face = "bold", size = 16, hjust = 0.5),
             plot.subtitle = element_text(color = "gray30", size = 11, hjust = 0.5),

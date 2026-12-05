@@ -60,7 +60,6 @@ p <- ggplot(plot_data, aes(x = wtp_threshold_cad, y = pr_cost_effective, color =
     scale_x_continuous(labels = scales::dollar_format(prefix = "$", suffix = ""), expand = c(0, 0)) +
     labs(
         title = "Cost-Effectiveness Acceptability Curve (CEAC)",
-        subtitle = "Probability that a strategy is cost-effective at each willingness-to-pay threshold",
         x = "Willingness-to-Pay per Additional Diagnosis (CAD)",
         y = "Probability Cost-Effective",
         color = NULL

@@ -51,6 +51,7 @@ if (!dir.exists(OUTPUT_DIR)) dir.create(OUTPUT_DIR, recursive = TRUE)
 
 OUTPUT_ICPD_CSV  <- file.path(OUTPUT_DIR, "reflex_uptake_dsa_icpd.csv")
 OUTPUT_COSTS_CSV <- file.path(OUTPUT_DIR, "reflex_uptake_dsa_costs.csv")
+OUTPUT_ITER_CSV  <- file.path(OUTPUT_DIR, "reflex_uptake_dsa_iterations.csv")
 OUTPUT_FIG_BASE  <- file.path(OUTPUT_DIR, "reflex_uptake_dsa_icpd_plot")
 
 cat("--- Reflex Uptake DSA ---\n")
@@ -196,29 +197,30 @@ icpd_all <- focal %>%
     mutate(
         delta_cost  = cost_focal - cost_comp,
         delta_yield = yield_focal - yield_comp,
-        icpd = ifelse(delta_yield > 1e-9, delta_cost / delta_yield, NA_real_),
         comparison = "Panel_Reflex_ES vs Panel"
     )
 
-n_invalid <- sum(is.na(icpd_all$icpd))
-if (n_invalid > 0) {
-    warning(sprintf(
-        "%d ICPD values are NA (zero or negative delta_yield). Excluded from summaries.",
-        n_invalid
-    ))
-}
-
-# Summary: mean + 95% UI per uptake value
+# Summary per uptake value.
+# ICPD is the ratio of mean incremental cost to mean incremental yield across all
+# PSA iterations, matching the base-case estimator in utils_cea.R. A mean of
+# per-iteration ratios is unstable when incremental yield is near zero and must
+# drop iterations with no yield gain, which biases it upward.
 icpd_summary <- icpd_all %>%
     group_by(comparison, uptake_reflex) %>%
     summarise(
-        icpd_mean    = mean(icpd, na.rm = TRUE),
-        icpd_q025    = quantile(icpd, 0.025, na.rm = TRUE),
-        icpd_q975    = quantile(icpd, 0.975, na.rm = TRUE),
-        n_iterations = sum(!is.na(icpd)),
+        delta_cost_mean   = mean(delta_cost),
+        delta_cost_q025   = quantile(delta_cost, 0.025),
+        delta_cost_q975   = quantile(delta_cost, 0.975),
+        delta_yield_mean  = mean(delta_yield),
+        delta_yield_q025  = quantile(delta_yield, 0.025),
+        delta_yield_q975  = quantile(delta_yield, 0.975),
+        n_iterations      = n(),
         .groups = "drop"
     ) %>%
-    mutate(is_base_case = (uptake_reflex == base_uptake))
+    mutate(
+        icpd         = ifelse(delta_yield_mean > 0, delta_cost_mean / delta_yield_mean, NA_real_),
+        is_base_case = (uptake_reflex == base_uptake)
+    )
 
 # ==============================================================================
 # 5. Total Cost Summary by Strategy x Uptake
@@ -238,23 +240,23 @@ cost_summary <- dsa_data %>%
 # ==============================================================================
 write_csv_validated(icpd_summary, OUTPUT_ICPD_CSV, "reflex_uptake_dsa_icpd")
 write_csv_validated(cost_summary, OUTPUT_COSTS_CSV, "reflex_uptake_dsa_costs")
+write_csv_validated(dsa_data, OUTPUT_ITER_CSV, "reflex_uptake_dsa_iterations")
 
 # ==============================================================================
 # 7. Figure: ICPD vs Reflex Uptake
 # ==============================================================================
-plot_data <- icpd_summary
+# At 0% uptake Reflex equals Panel, so the ICPD is undefined (the ratio is noise).
+plot_data <- icpd_summary %>% filter(uptake_reflex > 0, !is.na(icpd))
 
 p <- ggplot(plot_data,
-            aes(x = uptake_reflex * 100, y = icpd_mean)) +
-    geom_ribbon(aes(ymin = icpd_q025, ymax = icpd_q975),
-                alpha = 0.15, fill = "#440154") +
+            aes(x = uptake_reflex * 100, y = icpd)) +
     geom_line(linewidth = 0.9, colour = "#440154") +
     geom_point(size = 2.8, colour = "#440154") +
     geom_vline(xintercept = base_uptake * 100, linetype = "dashed",
                colour = "grey45", linewidth = 0.6) +
     annotate("text",
              x     = base_uptake * 100 + 2,
-             y     = max(plot_data$icpd_q975, na.rm = TRUE),
+             y     = max(plot_data$icpd, na.rm = TRUE),
              label = paste0("Base case\n(", base_uptake * 100, "%)"),
              hjust = 0, vjust = 1.1,
              size  = 3, colour = "grey40") +
@@ -267,20 +269,10 @@ p <- ggplot(plot_data,
     ) +
     labs(
         title    = "One-Way DSA: Reflex Testing Uptake Probability",
-        subtitle = paste0(
-            "ICPD for Panel-first with exome reflex vs Phenotype-directed Panel by probability that\n",
-            "panel-negative probands proceed to ES (base case = ",
-            base_uptake * 100, "%)"
-        ),
         x        = "Reflex ES uptake probability (%)",
-        y        = "ICPD (CAD per additional diagnosis)",
-        caption  = "Shaded band: 95% uncertainty interval (PSA, 1000 iterations). Dashed line: base case."
+        y        = "ICPD, Reflex vs Panel (CAD per additional diagnosis)"
     ) +
-    theme_bw(base_size = 11) +
-    theme(
-        plot.caption     = element_text(size = 8, colour = "grey50"),
-        plot.subtitle    = element_text(size = 9)
-    )
+    theme_bw(base_size = 11)
 
 ggsave(paste0(OUTPUT_FIG_BASE, ".png"), p, dpi = 300, width = 7, height = 5.5)
 ggsave(paste0(OUTPUT_FIG_BASE, ".pdf"), p, width = 7, height = 5.5)
@@ -293,12 +285,9 @@ print(
     icpd_summary %>%
         mutate(
             uptake_pct = paste0(uptake_reflex * 100, "%"),
-            icpd_fmt = sprintf("$%s ($%s\u2013$%s)",
-                formatC(icpd_mean,  format = "f", digits = 0, big.mark = ","),
-                formatC(icpd_q025,  format = "f", digits = 0, big.mark = ","),
-                formatC(icpd_q975,  format = "f", digits = 0, big.mark = ","))
+            icpd_fmt = sprintf("$%s", formatC(icpd, format = "f", digits = 0, big.mark = ","))
         ) %>%
-        select(comparison, uptake_pct, icpd_fmt),
+        select(comparison, uptake_pct, delta_cost_mean, delta_yield_mean, icpd_fmt),
     n = Inf
 )
 

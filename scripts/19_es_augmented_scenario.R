@@ -331,7 +331,6 @@ p_frontier <- ggplot(plot_df, aes(x = effect, y = cost)) +
     ) +
     labs(
         title    = "Efficiency Frontier: Augmented ES Scenario",
-        subtitle = "Bubble size represents VUS burden (larger = higher probability of VUS).\nError bars show 95% UI.",
         x        = "Diagnostic Yield (Proportion of Probands Diagnosed)",
         y        = "Total Cost per Proband (CAD)",
         color    = NULL

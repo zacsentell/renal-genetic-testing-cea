@@ -115,32 +115,46 @@ compute_icpd_series <- function(data, focal_label, comp_label) {
         mutate(
             delta_cost  = cost_focal - cost_comp,
             delta_yield = yield_focal - yield_comp,
-            icpd        = ifelse(delta_yield > 1e-9, delta_cost / delta_yield, NA_real_),
             comparison  = sprintf("%s vs %s", focal_label, comp_label)
         )
 }
 
 icpd_all <- compute_icpd_series(dsa_iter, "Panel_Reflex_ES", "Panel")
 
-n_invalid <- sum(is.na(icpd_all$icpd))
-if (n_invalid > 0) {
-    warning(sprintf(
-        "%d ICPD values are NA (zero or negative delta_yield). These are excluded from summaries.",
-        n_invalid
-    ))
-}
-
-# Summary: mean + 95% UI per comparison × n_relatives
+# Summary per comparison x n_relatives.
+# ICPD is the ratio of mean incremental cost to mean incremental yield across all
+# PSA iterations, matching the base-case estimator in utils_cea.R. A mean of
+# per-iteration ratios is unstable when incremental yield is near zero and must
+# drop iterations with no yield gain, which biases it upward.
 icpd_summary <- icpd_all %>%
     group_by(comparison, n_relatives) %>%
     summarise(
-        icpd_mean    = mean(icpd, na.rm = TRUE),
-        icpd_q025    = quantile(icpd, 0.025, na.rm = TRUE),
-        icpd_q975    = quantile(icpd, 0.975, na.rm = TRUE),
-        n_iterations = sum(!is.na(icpd)),
+        delta_cost_mean   = mean(delta_cost),
+        delta_cost_q025   = quantile(delta_cost, 0.025),
+        delta_cost_q975   = quantile(delta_cost, 0.975),
+        delta_yield_mean  = mean(delta_yield),
+        delta_yield_q025  = quantile(delta_yield, 0.025),
+        delta_yield_q975  = quantile(delta_yield, 0.975),
+        n_iterations      = n(),
         .groups = "drop"
     ) %>%
-    mutate(is_base_case = (n_relatives == base_n))
+    mutate(
+        icpd         = ifelse(delta_yield_mean > 0, delta_cost_mean / delta_yield_mean, NA_real_),
+        is_base_case = (n_relatives == base_n)
+    )
+
+# Consistency check: the base-case row must reproduce the base-case ICPD
+INPUT_BASE_INCREMENTAL <- "outputs/results/incremental_analysis/base_case/incremental_vs_panel.csv"
+if (!file.exists(INPUT_BASE_INCREMENTAL)) stop("Base-case incremental file not found: ", INPUT_BASE_INCREMENTAL)
+base_icpd <- read_csv(INPUT_BASE_INCREMENTAL, show_col_types = FALSE) %>%
+    filter(strategy_label == "Panel_Reflex_ES") %>%
+    pull(icpd_vs_panel_cad_per_additional_diagnosis_mean)
+dsa_base_icpd <- icpd_summary$icpd[icpd_summary$is_base_case]
+if (length(base_icpd) != 1 || length(dsa_base_icpd) != 1 ||
+    abs(dsa_base_icpd - base_icpd) / base_icpd > 1e-6) {
+    stop(sprintf("Cascade DSA base-case ICPD (%.2f) does not match base-case ICPD (%.2f).",
+                 dsa_base_icpd, base_icpd))
+}
 
 # ==============================================================================
 # 5. Total Cost Summary by Strategy × n_relatives
@@ -167,16 +181,14 @@ write_csv_validated(cost_summary,  OUTPUT_COSTS_CSV, "cascade_dsa_costs")
 plot_data <- icpd_summary
 
 p <- ggplot(plot_data,
-            aes(x = n_relatives, y = icpd_mean)) +
-    geom_ribbon(aes(ymin = icpd_q025, ymax = icpd_q975),
-                alpha = 0.15, fill = "#440154") +
+            aes(x = n_relatives, y = icpd)) +
     geom_line(linewidth = 0.9, colour = "#440154") +
     geom_point(size = 2.8, colour = "#440154") +
     geom_vline(xintercept = base_n, linetype = "dashed",
                colour = "grey45", linewidth = 0.6) +
     annotate("text",
              x     = base_n + 0.12,
-             y     = max(plot_data$icpd_q975, na.rm = TRUE),
+             y     = max(plot_data$icpd, na.rm = TRUE),
              label = paste0("Base case\n(n = ", base_n, ")"),
              hjust = 0, vjust = 1.1,
              size  = 3, colour = "grey40") +
@@ -189,19 +201,10 @@ p <- ggplot(plot_data,
     ) +
     labs(
         title    = "One-Way DSA: Cascade Testing Family Size",
-        subtitle = paste0(
-            "ICPD for Panel-first with exome reflex vs Phenotype-directed Panel by number of eligible\n",
-            "first-degree relatives tested per diagnosed proband (base case = ", base_n, ")"
-        ),
         x        = "Eligible first-degree relatives per diagnosed proband (n)",
-        y        = "ICPD (CAD per additional diagnosis)",
-        caption  = "Shaded band: 95% uncertainty interval (PSA, 1000 iterations). Dashed line: base case."
+        y        = "ICPD, Reflex vs Panel (CAD per additional diagnosis)"
     ) +
-    theme_bw(base_size = 11) +
-    theme(
-        plot.caption     = element_text(size = 8, colour = "grey50"),
-        plot.subtitle    = element_text(size = 9)
-    )
+    theme_bw(base_size = 11)
 
 ggsave(paste0(OUTPUT_FIG_BASE, ".png"), p, dpi = 300, width = 7, height = 5.5)
 ggsave(paste0(OUTPUT_FIG_BASE, ".pdf"), p, width = 7, height = 5.5)
@@ -213,12 +216,9 @@ cat("\nICPD summary at each n_relatives value:\n")
 print(
     icpd_summary %>%
         mutate(
-            icpd_fmt = sprintf("$%s ($%s-$%s)",
-                formatC(icpd_mean,  format = "f", digits = 0, big.mark = ","),
-                formatC(icpd_q025,  format = "f", digits = 0, big.mark = ","),
-                formatC(icpd_q975,  format = "f", digits = 0, big.mark = ","))
+            icpd_fmt = sprintf("$%s", formatC(icpd, format = "f", digits = 0, big.mark = ","))
         ) %>%
-        select(comparison, n_relatives, icpd_fmt),
+        select(comparison, n_relatives, delta_cost_mean, delta_yield_mean, icpd_fmt),
     n = Inf
 )
 
