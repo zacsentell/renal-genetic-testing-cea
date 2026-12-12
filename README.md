@@ -1,16 +1,17 @@
 # Renal Genetic CEA
 
-Individual-level microsimulation model for the cost-effectiveness of genetic testing strategies in adults with chronic kidney disease (CKD). Compares targeted gene panels, clinical exome sequencing, and a reflex (panel to exome) strategy from a Canadian payer perspective.
+Individual-level microsimulation model for the cost-effectiveness of genetic testing strategies in adults with chronic kidney disease (CKD). Compares targeted gene panels, clinical exome sequencing, and a reflex (panel to exome) strategy from the Quebec public payer (RAMQ) perspective.
 
 ## Requirements
 
-- R ≥ 4.3
-- [renv](https://rstudio.github.io/renv/) (dependency management)
+- R 4.4 (the version recorded in `renv.lock`)
+- [renv](https://rstudio.github.io/renv/) for package management
 
 ## Setup
 
 ```r
-# In R, from project root:
+# In R, from the project root:
+install.packages("renv")
 renv::restore()
 ```
 
@@ -20,29 +21,35 @@ renv::restore()
 Rscript scripts/run_pipeline.R
 ```
 
-This runs all pipeline steps in sequence (defined in `config.yml`). Default configuration: 1,000 PSA iterations × 1,000 probands.
+This runs the scripts listed in `config.yml` in order, then checks that every required output exists. The default configuration runs 1,000 PSA iterations of 1,000 probands each.
 
+`scripts/00_prisma_figure.R` draws the PRISMA 2020 flow diagram for the cohort literature screen. It runs on its own, outside the pipeline, and needs the PRISMA2020, DiagrammeRsvg and rsvg packages.
 
 ## Repository structure
 
 ```
-data/raw/                       Source inputs (read-only): costs, gene panels, curated literature
-data/params/                    Derived parameter distributions (.rds)
-data/audit/                     Import and validation audit trail (CSV)
-scripts/                        Pipeline scripts (00–22) and shared utilities
-config.yml                      Pipeline scripts and required outputs
-docs/methods.md                 CEA methods (CHEERS 2022)
-outputs/results/prisma/         PRISMA 2020 flow diagram for the cohort literature screen
-outputs/results/summary_figure/ Main-text summary figure, model schematic (panel a), caption
-outputs/results/parameters/     Tracked parameter reference tables and summaries
-outputs/results/base_case/      Iteration-level traces, summary tables, cost composition, VUS burden
-outputs/results/incremental_analysis/   Incremental tables and efficiency frontiers
-outputs/results/uncertainty_sensitivity/ PRCC, PSA, CEAC, cascade DSA, reflex-uptake DSA
-outputs/results/scenario_analysis/      GS uplift, PKD1 full detection, ES augmented
-outputs/results/supplement/     Phenotype-stratified and cystic subgroup outputs
-outputs/results/clinical_impact/        Gene-level clinical impact analyses
+data/raw/                     Source inputs (read-only): costs, gene panels, curated literature
+data/params/                  Derived parameter distributions (.rds)
+data/audit/                   Import and validation audit trail (CSV)
+scripts/                      Pipeline scripts (00 to 22) and shared utilities
+config.yml                    Settings, pipeline script order, and required outputs
+docs/methods.md               CEA methods (CHEERS 2022)
+outputs/results/parameters/   Parameter reference tables and summaries
+```
+
+The pipeline writes all other results to `outputs/results/`. Git does not track them, so they appear after you run the pipeline:
+
+```
+prisma/                   PRISMA 2020 flow diagram (from script 00)
+base_case/                Iteration-level traces, summary tables, cost composition, VUS burden
+incremental_analysis/     Incremental tables and efficiency frontiers
+uncertainty_sensitivity/  PRCC, PSA, CEAC, cascade DSA, reflex uptake DSA
+scenario_analysis/        GS uplift, PKD1 full detection, ES augmented
+supplement/               Phenotype-stratified and cystic subgroup outputs
+clinical_impact/          Gene-level clinical impact analyses
+summary_figure/           Main-text summary figure, model schematic, caption
 ```
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+The code is MIT licensed. See [LICENSE](LICENSE). Third-party inputs in `data/raw/`, such as the PanelApp gene panels and the Knoers et al. (2022) supplementary tables, keep their original licences.

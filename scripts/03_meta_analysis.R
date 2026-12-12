@@ -261,9 +261,6 @@ for (param_name in names(final_params)) {
     cat("  - Saved:", fpath, "\n")
 }
 
-# Timestamp for the run
-saveRDS(Sys.time(), file.path(OUTPUT_PARAMS, "timestamp.rds"))
-
 # Audit File
 sink(OUTPUT_AUDIT)
 cat("=== RENAL GENETICS CEA: PARAMETER AUDIT ===\n")

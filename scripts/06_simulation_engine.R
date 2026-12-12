@@ -64,7 +64,7 @@ params <- list(
     # never passed through sample_gamma_cost() in the PSA rapply block.
     cascade = read_param("cascade_params"),
     # Uptake probabilities (reflex ES, cascade testing) loaded from
-    # data/raw/uptake_parameters.csv via 01b_load_parameters.R.
+    # data/raw/uptake_parameters.csv via 02_load_parameters.R.
     uptake = read_param("uptake_params")
 )
 

@@ -12,19 +12,27 @@ License: MIT + file LICENSE
 URL: https://github.com/zacsentell/renal-genetic-testing-cea
 BugReports: https://github.com/zacsentell/renal-genetic-testing-cea/issues
 Encoding: UTF-8
-LazyData: true
-RoxygenNote: 7.2.3
 Imports:
+    assertthat,
+    config,
     dplyr,
-    tidyr,
+    forcats,
+    ggplot2,
+    ggrepel,
+    here,
+    janitor,
+    meta,
+    patchwork,
     purrr,
     readr,
     readxl,
-    ggplot2,
-    ggrepel,
-    config,
-    here,
     scales,
-    assertthat,
-    meta,
-    sensitivity
+    sensitivity,
+    stringr,
+    svglite,
+    tidyr,
+    viridis
+Suggests:
+    DiagrammeRsvg,
+    PRISMA2020,
+    rsvg

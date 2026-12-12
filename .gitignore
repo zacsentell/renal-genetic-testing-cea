@@ -14,30 +14,27 @@ CLAUDE.md
 
 # Archived scripts (preserved for provenance, not part of pipeline)
 scripts/archive/
+
 # Docs
 docs/report/
 
 # Source PDFs
 data/raw/cohort_literature/
 data/raw/detection_specifications/
+data/raw/clinical_utility/*.pdf
 
-# Derived data 
+# Derived data
 data/intermediate/
 
 # Generated outputs
-outputs/results/
 outputs/figures/
+# Ignore the contents (not the folder) so the parameters exception below works.
+outputs/results/*
 # Exception: parameter reference tables and summaries are tracked.
 !outputs/results/parameters/
+outputs/results/parameters/*
 !outputs/results/parameters/*.csv
 !outputs/results/parameters/*.txt
 
 # Logs
 logs/
-
-# Environment
-renv/library/
-renv/python/
-renv/staging/
-renv/local/
-

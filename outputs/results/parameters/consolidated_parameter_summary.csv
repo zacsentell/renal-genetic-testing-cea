@@ -1,0 +1,44 @@
+Group,Parameter,Distribution_Type,Shape1,Shape2,Mean_Value
+Simulation,PSA iterations,Fixed,NA,NA,"1,000"
+Simulation,Probands per iteration,Fixed,NA,NA,"1,000"
+Simulation,Random seed,Fixed,NA,NA,2025
+Simulation,Cost coefficient of variation,Fixed,NA,NA,0.25
+Simulation,WTP range,Fixed,NA,NA,"$0-$100,000 CAD, step $1,000"
+Phenotype composition,CKDu,Dirichlet,1344,NA,36.4%
+Phenotype composition,Cystic,Dirichlet,920,NA,24.9%
+Phenotype composition,Glomerular,Dirichlet,1052,NA,28.5%
+Phenotype composition,Tubulointerstitial,Dirichlet,187,NA,5.1%
+Phenotype composition,Tubulopathies,Dirichlet,190,NA,5.1%
+Monogenic yield by phenotype,Glomerular,Beta,40.9,104.6,28.1%
+Monogenic yield by phenotype,Cystic,Beta,35.4,22,61.7%
+Monogenic yield by phenotype,Tubulopathies,Beta,4,6.3,38.6%
+Monogenic yield by phenotype,CKDu,Beta,3.2,13.3,19.5%
+Monogenic yield by phenotype,Tubulointerstitial,Beta,9.7,25.3,27.7%
+Analytic detection,"Panel / Exome, SNV/Indel",Beta,440490,1985,99.6%
+Analytic detection,"Panel / Exome, CNV/SV",Beta,38,1,97.4%
+Analytic detection,"Panel / Exome, MUC1 VNTR",Fixed,NA,NA,0 (no assay)
+Analytic detection,"Panel / Exome, PKD1 pseudogene",Beta,2,14,12.5%
+Analytic detection,"Genome, SNV/Indel",Beta,2723423,3147,99.9%
+Analytic detection,"Genome, CNV/SV",Beta,276,2,99.3%
+Analytic detection,"Genome, MUC1 VNTR",Fixed,NA,NA,0
+Analytic detection,"Genome, PKD1 pseudogene",Beta,13,1,92.9%
+Analytic detection,"MUC1 assay (bundled), MUC1 VNTR",Beta,20,1,95.2%
+Analytic detection,"PKD1 assay (bundled), PKD1 pseudogene",Beta,280,3,98.9%
+VUS probability,"Panel, 11-25 genes",Beta,44900,203168,18.1%
+VUS probability,"Panel, 26-50 genes",Beta,115542,258379,30.9%
+VUS probability,"Panel, 51-100 genes",Beta,2450,2750,47.1%
+VUS probability,"Panel, 101-200 genes",Beta,49230,24139,67.1%
+VUS probability,"Panel, >200 genes",Beta,64250,20068,76.2%
+VUS probability,ES / GS,Beta,5569,14603,27.6%
+Unit costs (2024 CAD),Targeted multigene panel,Gamma,0.25,NA,"$1,400"
+Unit costs (2024 CAD),Clinical exome,Gamma,0.25,NA,"$2,500"
+Unit costs (2024 CAD),Clinical genome,Gamma,0.25,NA,"$4,500"
+Unit costs (2024 CAD),Targeted single-variant test,Gamma,0.25,NA,$300
+Unit costs (2024 CAD),Pre-test genetics consultation,Gamma,0.25,NA,$350
+Unit costs (2024 CAD),Post-test genetics consultation,Gamma,0.25,NA,$200
+Uptake and cascade,Reflex ES uptake (PSA prior),Beta,4,16,20.0%
+Uptake and cascade,Reflex ES uptake (DSA range),Fixed,NA,NA,0.0%-100.0%
+Uptake and cascade,Cascade uptake,Fixed,NA,NA,100.0%
+Uptake and cascade,Eligible first-degree relatives (base),Fixed,NA,NA,2
+Uptake and cascade,Eligible first-degree relatives (DSA range),Fixed,NA,NA,0-4
+Scenario,GS diagnostic-yield uplift,Fixed,NA,NA,+10.0% relative

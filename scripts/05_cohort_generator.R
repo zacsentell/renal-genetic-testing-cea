@@ -36,7 +36,6 @@ params <- list(
     gene_variant_joint = read_param("gene_variant_joint"),
     difficult_loci = read_param("difficult_loci"),
     difficult_by_phenotype = read_param("difficult_by_phenotype")
-    # timestamp = read_param("timestamp") # Optional, might not exist if 02 wasn't fully run with it
 )
 
 cat("Parameters loaded successfully.\n")
